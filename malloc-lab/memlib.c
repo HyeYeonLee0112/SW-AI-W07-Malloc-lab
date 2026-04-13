@@ -55,16 +55,28 @@ void mem_reset_brk()
  *    by incr bytes and returns the start address of the new area. In
  *    this model, the heap cannot be shrunk.
  */
+
+/*
+힙을 뒤로 늘려주는 함수이다.
+현재 힙 끝에서부터 포인터를 incr바이트만큼 뒤로 미룸
+확보된 메모리의 시작 주소를 반환한다
+*/
 void *mem_sbrk(int incr) 
 {
+    //mem_brk: 내부 힙 현재 프로그램 브레이크를 가리키는 포인터
     char *old_brk = mem_brk;
 
+    //에러 처리: incr가 음수인 경우와 확보한 메모리의 주소가 최대 주소를 넘어가는 경우
     if ( (incr < 0) || ((mem_brk + incr) > mem_max_addr)) {
-	errno = ENOMEM;
-	fprintf(stderr, "ERROR: mem_sbrk failed. Ran out of memory...\n");
-	return (void *)-1;
+        errno = ENOMEM; //에러넘버 설정
+        fprintf(stderr, "ERROR: mem_sbrk failed. Ran out of memory...\n");
+        return (void *)-1; //실패 시 -1 반환
     }
+
+    //현 포인터 incr바이트 뒤로 미루기
     mem_brk += incr;
+
+    //메모리의 시작 주소 반환
     return (void *)old_brk;
 }
 
